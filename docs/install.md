@@ -19,7 +19,7 @@ Open <https://policy.example.com:8443/> from a device on the tailnet, signed in 
 Tested on Ubuntu 26.04 (amd64) with Python 3.11, `uv`, Docker and Tailscale. The service files assume user `pik` and the checkout at `/home/pik/src/pik-a-choose`. Edit `deploy/*.service` for another location.
 
 Before you start:
-- **Upstream CLIProxyAPI:** one that serves at least one eligible model in `catalog.json`. The code expects the upstream proxy at `http://upstream.example.com:8317`; the address appears in `app.py` (`UPSTREAM`), `evaluate.py` and `deploy/setup_runtime.py`. Its client key must be at `/home/pik/.codex/credentials/cpamc-api-key`.
+- **Upstream CLIProxyAPI:** one that serves at least one eligible model in `catalog.json`. Have the API base URL and a private file containing the matching client key ready. Prefer HTTPS. For an isolated proxy, the same URL must be reachable from both the policy host and the container.
 - **Resources:** about 1 GB of disk for the Laya checkpoint (647 MB) and the Python environment. Laya is allowed four CPU threads and up to 5 GB of RAM.
 - **Boot start:** run `loginctl enable-linger pik` once so the user services start at boot.
 
@@ -38,10 +38,12 @@ Before you start:
    uv pip install --python .venv/bin/python --no-cache -r requirements.lock
    ```
 
-3. Create the private runtime files. Keys go to `.runtime/` with mode 600, and the script never prints them.
+3. [Configure the worker provider](#configure-or-change-the-worker-provider). Replace the example URL and key file path. The first run uses Tailscale to identify the portal owner.
 
    ```sh
-   .venv/bin/python deploy/setup_runtime.py
+   .venv/bin/python deploy/setup_runtime.py \
+     --base-url https://gateway.example.com/v1 \
+     --key-file "$HOME/.codex/credentials/cpamc-api-key"
    ```
 
 4. Optionally, choose System 1 in `.env`; Laya is the default. See `.env.example` for Jev and hosted models.
@@ -61,7 +63,7 @@ Before you start:
 
    On first start Laya downloads its pinned checkpoint into `.runtime/huggingface`. When it is ready, the portal badge reads "Laya local · catalog connected".
 
-6. Optionally, run the sanity checks: 9 small requests per catalog model, 117 for the bundled catalog, including expensive models. Verify the destination in `evaluate.py` first. Routing uses the published scores in `catalog.json`; these checks only appear in the portal.
+6. Optionally, run the sanity checks: 9 small requests per catalog model, 117 for the bundled catalog, including expensive models. These checks use the saved worker endpoint and refuse catalogs containing metered routes. Verify billing with the provider first. Routing uses the published scores in `catalog.json`; these checks only appear in the portal.
 
    ```sh
    .venv/bin/python evaluate.py
@@ -73,6 +75,14 @@ Before you start:
    .venv/bin/python -m pytest -q tests
    curl -s http://127.0.0.1:8090/health
    ```
+
+### Configure or change the worker provider
+
+For a new install, an upgrade from v0.2.1 or a provider change, run step 3 with both options. Use the full API base including its version prefix, such as `https://openrouter.ai/api/v1`. Supply only the key file path. Keep its contents private (mode 0600). Setup saves the URL and key together under `.runtime/` and regenerates the isolated proxy configuration. The internal key, client proxy key and owner stay the same.
+
+- **Refresh model routes** by running `.venv/bin/python deploy/setup_runtime.py` without arguments after changing `catalog.json`. This reuses the saved provider and key. To rotate a key, repeat step 3 with both options.
+- **Switch providers** by first confirming the new endpoint's model IDs, funding and score data. Stop the isolated proxy and policy before changing providers. Check any hosted classifier settings in `.env` too. Restart the policy and any isolated proxy after setup. A separately managed CLIProxyAPI requires its own provider update.
+- **Verify** by opening the portal and checking the available models. A missing URL in a legacy runtime blocks startup until setup has saved it. To revert, repeat step 3 with the previous endpoint and its matching key file, restore the previous catalog and restart.
 
 ### Optional: isolated proxy on the same host
 
