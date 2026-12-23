@@ -1,0 +1,17 @@
+{
+  "models": [
+    {
+      "slug": "pickachoose-codex",
+      "display_name": "Pik-a-Choose (Codex pool)",
+      "base_instructions": "Help the user with their coding tasks.",
+      "supported_reasoning_levels": [],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 0,
+      "support_verbosity": false,
+      "truncation_policy": { "mode": "tokens", "limit": 10000 },
+      "experimental_supported_tools": []
+    }
+  ]
+}
