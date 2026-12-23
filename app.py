@@ -36,11 +36,13 @@ RUNTIME = Path(os.environ.get("PICKACHU_RUNTIME", ROOT / ".runtime"))
 CONFIG, DIGEST = catalog(ROOT / "catalog.json")
 SECRETS = json.loads((RUNTIME / "secrets.json").read_text())
 LAYA = "http://127.0.0.1:8320"
-UPSTREAM = "http://upstream.example.com:8317"
+if not SECRETS.get("upstream_base_url"):
+    raise RuntimeError("Run deploy/setup_runtime.py with --base-url and --key-file before starting the policy")
+UPSTREAM = SECRETS["upstream_base_url"]
 # System 1 picks each request's tier: local Laya, or any model behind an OpenAI-compatible endpoint (the upstream proxy by default).
 SYSTEM_MODEL = os.environ.get("PICKACHU_SYSTEM_MODEL", "laya")
-SYSTEM_BASE_URL = os.environ.get("PICKACHU_SYSTEM_BASE_URL", UPSTREAM + "/v1").rstrip("/")
-SYSTEM_API_KEY = os.environ.get("PICKACHU_SYSTEM_API_KEY") or SECRETS["upstream_key"]
+SYSTEM_BASE_URL = os.environ.get("PICKACHU_SYSTEM_BASE_URL", UPSTREAM).rstrip("/")
+SYSTEM_API_KEY = os.environ.get("PICKACHU_SYSTEM_API_KEY") or (SECRETS["upstream_key"] if SYSTEM_BASE_URL == UPSTREAM else None)
 # TypeSafe's hosted Jev speaks the same System One protocol as Laya.
 JEV_URL = os.environ.get("PICKACHU_JEV_URL", "https://api.typesafe.ai/v1/systemone")
 JEV_API_KEY = os.environ.get("PICKACHU_JEV_API_KEY") or os.environ.get("TYPESAFE_API_KEY", "")
@@ -94,7 +96,7 @@ async def available():
         return available_cache[1]
     try:
         async with httpx.AsyncClient(timeout=10) as client:
-            r = await client.get(UPSTREAM + "/v1/models", headers={"Authorization": "Bearer " + SECRETS["upstream_key"]})
+            r = await client.get(UPSTREAM + "/models", headers={"Authorization": "Bearer " + SECRETS["upstream_key"]})
             r.raise_for_status()
         ids = {m["id"] for m in r.json().get("data", [])}
         available_cache = time.time(), ids
@@ -127,6 +129,8 @@ async def ask_jev(prompt: str, model: str):
 
 
 async def ask_model(prompt: str, model: str):
+    if not SYSTEM_API_KEY:
+        raise ValueError("A separate classifier endpoint requires PICKACHU_SYSTEM_API_KEY")
     if model.startswith(("smart-", "pickachoose")):
         raise ValueError("System 1 must be a concrete model")  # a routed alias would recurse through the plugin
     rules = "\n".join(f'{key}: {q["instructions"]} ' + " ".join(f"{c} = {text}" for c, text in q["criteria"].items())

@@ -8,10 +8,11 @@ from fastapi.testclient import TestClient
 
 
 def load_app(tmp_path, monkeypatch, env=None):
-    (tmp_path / "secrets.json").write_text(json.dumps({"upstream_key": "test-key", "internal_key": "test-internal-key"}))
+    (tmp_path / "secrets.json").write_text(json.dumps({"upstream_base_url": "https://gateway.example.org/api/v1", "upstream_key": "test-key", "internal_key": "test-internal-key"}))
     monkeypatch.setenv("PICKACHU_RUNTIME", str(tmp_path))
     monkeypatch.setenv("PICKACHU_ENV_FILE", str(tmp_path / ".env"))
-    monkeypatch.delenv("PICKACHU_SYSTEM_MODEL", raising=False)
+    for name in ("PICKACHU_SYSTEM_MODEL", "PICKACHU_SYSTEM_BASE_URL", "PICKACHU_SYSTEM_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
     for key, value in (env or {}).items():
         monkeypatch.setenv(key, value)
     spec = importlib.util.spec_from_file_location("agent_routing_app", Path(__file__).resolve().parents[1] / "app.py")
@@ -109,3 +110,17 @@ def test_log_keeps_100_newest_and_prompt_text_only_in_debug(tmp_path, monkeypatc
         assert len(client.get("/api/logs").json()["entries"]) == 100
         client.post("/api/logs/clear")
         assert client.get("/api/logs").json()["entries"] == []
+
+
+def test_separate_classifier_never_receives_worker_key(tmp_path, monkeypatch):
+    env = {"PICKACHU_SYSTEM_MODEL": "test-model", "PICKACHU_SYSTEM_BASE_URL": "https://selector.example.org/v1"}
+    module, calls = load_app(tmp_path, monkeypatch, env)
+    with TestClient(module.app) as client:
+        decision = client.post("/api/recommend", json={"prompt": "Sort A and B"}).json()
+    assert calls == []
+    assert decision["level"] == "standard" and "unavailable" in decision["selector"]
+    module, calls = load_app(tmp_path, monkeypatch, {**env, "PICKACHU_SYSTEM_API_KEY": "test-selector"})
+    with TestClient(module.app) as client:
+        decision = client.post("/api/recommend", json={"prompt": "Sort A and B"}).json()
+    assert calls == ["https://selector.example.org/v1/chat/completions"]
+    assert decision["level"] == "simple"

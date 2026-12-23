@@ -35,7 +35,9 @@ A stronger System 1 may catch difficult requests that a smaller classifier misse
 
 ## Try the portal
 
-Replace `upstream.example.com` and `policy.example.com` with your private hosts during [installation](docs/install.md). The example service account is `pik`. The bundled routes use subscriptions. For metered API models, follow the [provider guide](docs/providers.md).
+**Upgrading from v0.2.1?** [Save your worker URL and key file](docs/install.md#configure-or-change-the-worker-provider) before restarting the policy. Old runtimes have no saved URL.
+
+Configure your worker endpoint once during [installation](docs/install.md). Discovery, the isolated proxy and pilot checks share the same API base. Replace `policy.example.com` with your private host. The example service account is `pik`. The bundled routes use subscriptions. For metered API models, follow the [provider guide](docs/providers.md).
 
 Enter a task, choose a pool and funding mode, then select **Recommend model**. Compare the candidates, selected model and reason. The portal never sends the request to the selected worker. A hosted classifier still receives the text it rates.
 
@@ -105,7 +107,7 @@ Secrets and state stay in ignored `.runtime/` with owner-only permissions; `.env
 
 ## Development
 
-Use Python 3.11 and install CPU-only PyTorch first from its official CPU index, then the pinned packages in `requirements.txt`. No CUDA dependencies are needed. Run `python -m pytest tests` for policy checks. `evaluate.py` runs 9 small sanity checks per catalog model (117 subscription requests for 13 models) and writes results to `.runtime/evidence.json`; the portal shows them, and routing does not use them. Build the macOS plugin with `go build -buildmode=c-shared -o pik-a-choose.dylib .` in `plugin/`.
+Use Python 3.11 and install CPU-only PyTorch first from its official CPU index, then the pinned packages in `requirements.txt`. No CUDA dependencies are needed. Run `python -m pytest tests` for policy checks. `evaluate.py` runs 9 small sanity checks per model in a subscription-only catalog (117 subscription requests for 13 models) and writes results to `.runtime/evidence.json`; the portal shows them, and routing does not use them. Build the macOS plugin with `go build -buildmode=c-shared -o pik-a-choose.dylib .` in `plugin/`.
 
 Before exposing a new route, verify its provider funding type, capabilities, context/output limits, and published ability and cost. Missing eligible routes return an explicit error.
 
