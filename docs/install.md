@@ -1,5 +1,7 @@
 # Installation guide
 
+[AI installer prompt and local Laya](ai-install.md) · [Desktop clients](desktop.md)
+
 This guide describes the reference deployment with a subscription proxy. For OpenRouter, another OpenAI-compatible endpoint or a local demo without any services, start with the [provider guide](providers.md).
 
 There are two parts:

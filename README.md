@@ -4,7 +4,24 @@
 
 For example, sorting three names might go to a budget model. Diagnosing a race condition might go to a stronger coding model. The classifier, called **System 1**, rates the task. A Python policy makes the final choice using the models your endpoint offers and the scores you supply.
 
-[Try the offline demo and OpenRouter guide](docs/providers.md) · [Install the portal and plugin](docs/install.md) · [Inspect the policy](policy.py)
+[Install with an AI assistant](docs/ai-install.md) · [Try it offline](docs/providers.md#try-the-policy-offline) · [Connect Codex or Claude Desktop](docs/desktop.md) · [Use OpenRouter](docs/providers.md)
+
+![Pik-a-Choose rates a concurrent job queue bug as standard work and explains the recommended model, cost and benchmark score.](docs/images/recommendation.png)
+
+*The portal showing a synthetic debugging request. Both screenshots use the real interface with simulated availability, classifier results and timing.*
+
+## When is it useful?
+
+The best fit is a **mixed queue of repeatable tasks with a way to check the results**. A coding team might extract issue IDs from hundreds of tickets, then investigate the few that indicate a race condition. The first task is easy to check against the input. The second needs reasoning and a regression test. Routing gives you a way to compare that split with using one expensive model for everything.
+
+| If you want to… | Start here |
+| --- | --- |
+| See the decision without installing a model | [Run the Python example](docs/providers.md#try-the-policy-offline) |
+| Keep task classification on your CPU | [Install open-source Laya](docs/ai-install.md#install-open-source-system-1-locally) |
+| Compare recommendations before paying for inference | [Run the private portal](docs/install.md) with local Laya |
+| Route coding requests inside an existing client | [Install the plugin](docs/install.md#optional-isolated-proxy-on-the-same-host) and [connect the client](docs/desktop.md) |
+
+Prefer a fixed, validated model for high-stakes decisions, long sessions that depend on one model's state, or work you cannot check. If all requests need the same model, classification adds overhead. Local classification keeps that step private. Executing a request still sends its contents to the chosen provider.
 
 ## How a request gets routed
 
@@ -49,6 +66,10 @@ A finer difficulty scale needs a better System 1. Laya sorted only 16 of 33 prom
 ## Request log
 
 The portal shows the last 100 routing decisions from the portal and the plugin, newest first, with a tally of chosen models. Entries hold metadata only. Turning on **Debug logging** also stores the latest user text (2,000 characters) and the raw System 1 output until **Clear** is used.
+
+![Recent requests show a standard debugging task and a simple sorting task routed to different workers. The table lists picks by pool.](docs/images/decisions.png)
+
+*Use the source column to distinguish a portal preview from a proxy request. These two examples are previews.*
 
 ## Ability, cost and levels
 
