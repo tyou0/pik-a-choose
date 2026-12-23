@@ -45,7 +45,7 @@ Expect `simple budget`, `standard strong` and `standard strong`. Try removing `"
 
 Start with a working [policy service](install.md). This change affects classification only. Worker discovery and execution keep using the current upstream.
 
-Add these settings to the policy service's private `.env` file. Supply `PICKACHU_SYSTEM_API_KEY` separately through the service environment or a protected file with mode 0600. Set it explicitly before switching hosts. If omitted, the code falls back to the worker upstream key and could send that credential to another provider.
+Add these settings to the policy service's private `.env` file. Supply `PICKACHU_SYSTEM_API_KEY` separately through the service environment or a protected file with mode 0600. The worker key is reused only when both API bases match. A separate classifier without its own key receives no request and falls back to standard work.
 
 ```dotenv
 PICKACHU_SYSTEM_BASE_URL=https://openrouter.ai/api/v1
@@ -82,9 +82,15 @@ A listing shows what the provider advertises. It cannot establish account access
 The reference deployment assumes a CLIProxyAPI upstream. **Changing the System 1 URL alone cannot switch workers.** Choose one setup.
 
 - **Existing gateway.** Configure OpenRouter as an OpenAI-compatible provider on the upstream gateway with base URL `https://openrouter.ai/api/v1`. Keep the gateway key on the policy host and the provider key on the gateway. Check that the gateway lists the intended IDs and can execute them.
-- **Direct OpenRouter experiment.** In a fresh checkout, set `UPSTREAM` in [app.py](../app.py) to `https://openrouter.ai/api`. The policy appends `/v1/models`. For the isolated proxy, change the compatibility provider's `base-url` in [deploy/setup_runtime.py](../deploy/setup_runtime.py) to `https://openrouter.ai/api/v1`. Change the script's upstream credential file path to a private file containing the OpenRouter key. Use a separate runtime directory from any existing installation. The setup script reuses existing secrets on subsequent runs. Keep the generated proxy configuration private.
+- **Direct OpenRouter experiment.** Follow the [worker setup instructions](install.md#configure-or-change-the-worker-provider) and run this from the repository root with your private OpenRouter key file.
 
-For another endpoint, apply the same path rule. The discovery response must have a `data` array of objects with string `id` fields. A service with a different schema or no model listing needs a compatible gateway or adapter.
+```sh
+.venv/bin/python deploy/setup_runtime.py \
+  --base-url https://openrouter.ai/api/v1 \
+  --key-file "$HOME/.config/pik/openrouter.key"
+```
+
+For another endpoint, supply its full API base. The policy appends `/models` and the isolated proxy uses the same base for execution. The discovery response must have a `data` array of objects with string `id` fields. A service with a different schema or no model listing needs a compatible gateway or adapter.
 
 In a disposable copy of [catalog.json](../catalog.json), replace the `routes` array with the following example. Keep the two levels. **The scores and costs below are fictional test inputs.** The token limits are deliberately conservative. Update `version`, `ability_basis` and `cost_basis` to label your experiment so the portal does not attribute these numbers to the bundled benchmark.
 
@@ -95,7 +101,7 @@ In a disposable copy of [catalog.json](../catalog.json), replace the `routes` ar
 ]
 ```
 
-Use unique IDs, scores from 0 to 100 and positive costs measured on the same workload. Raw input-token prices and measured costs per task have different units. The router reads the catalog at startup. Regenerate the isolated proxy configuration after editing routes and restart the affected services following the [installation guide](install.md). Skip `evaluate.py` until you have reviewed its separate destination and request costs.
+Use unique IDs, scores from 0 to 100 and positive costs measured on the same workload. Raw input-token prices and measured costs per task have different units. The router reads the catalog at startup. Regenerate the isolated proxy configuration after editing routes and restart the affected services following the [installation guide](install.md). `evaluate.py` refuses this metered catalog. It runs only when every route is marked as a subscription.
 
 ### Preview a recommendation
 

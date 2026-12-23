@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 def test_portal_recommends_locally_and_has_no_answer_endpoint(tmp_path, monkeypatch):
     (tmp_path / "secrets.json").write_text(json.dumps({
-        "upstream_key": "test-key", "internal_key": "test-internal-key"}))
+        "upstream_base_url": "https://gateway.example.org/api/v1", "upstream_key": "test-key", "internal_key": "test-internal-key"}))
     monkeypatch.setenv("PICKACHU_RUNTIME", str(tmp_path))
     monkeypatch.setenv("PICKACHU_ENV_FILE", str(tmp_path / ".env"))
     monkeypatch.delenv("PICKACHU_SYSTEM_MODEL", raising=False)
@@ -29,7 +29,7 @@ def test_portal_recommends_locally_and_has_no_answer_endpoint(tmp_path, monkeypa
 
         async def get(self, url, **kwargs):
             requests.append(("GET", url))
-            assert url == module.UPSTREAM + "/v1/models"
+            assert url == "https://gateway.example.org/api/v1/models"
             return httpx.Response(200, request=httpx.Request("GET", url), json={
                 "data": [{"id": r["id"]} for r in module.CONFIG["routes"]]})
 
@@ -54,4 +54,4 @@ def test_portal_recommends_locally_and_has_no_answer_endpoint(tmp_path, monkeypa
         assert "Recommend model" in page
         assert "Pick and answer" not in page
         assert "/api/answer" not in page
-    assert requests == [("GET", module.UPSTREAM + "/v1/models"), ("POST", module.LAYA + "/v1/systemone")]
+    assert requests == [("GET", "https://gateway.example.org/api/v1/models"), ("POST", module.LAYA + "/v1/systemone")]
