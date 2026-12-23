@@ -1,0 +1,151 @@
+{
+  "created": "2026-10-30T11:57:37.876839+00:00",
+  "catalog_sha256": "d2286a935828f3478c55e5bbcdcb1e69b4719c1423a7ac21fd908a2d1e33f212",
+  "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+  "scope": "Small synthetic pilot; not general accuracy certification",
+  "models": {
+    "gpt-6.1-terra": {
+      "extraction": {
+        "passed": 3,
+        "total": 3,
+        "reference": "gpt-6.1-sol",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      },
+      "routine": {
+        "passed": 3,
+        "total": 3,
+        "reference": "gpt-6.1-sol",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      },
+      "reasoning": {
+        "passed": 3,
+        "total": 3,
+        "reference": "gpt-6.1-sol",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      }
+    },
+    "gpt-6-luna": {
+      "extraction": {
+        "passed": 3,
+        "total": 3,
+        "reference": "gpt-6.1-sol",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      },
+      "routine": {
+        "passed": 3,
+        "total": 3,
+        "reference": "gpt-6.1-sol",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      },
+      "reasoning": {
+        "passed": 3,
+        "total": 3,
+        "reference": "gpt-6.1-sol",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      }
+    },
+    "gpt-6.1-sol": {
+      "extraction": {
+        "passed": 3,
+        "total": 3,
+        "reference": "gpt-6.1-sol",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      },
+      "routine": {
+        "passed": 3,
+        "total": 3,
+        "reference": "gpt-6.1-sol",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      },
+      "reasoning": {
+        "passed": 3,
+        "total": 3,
+        "reference": "gpt-6.1-sol",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      }
+    },
+    "claude-haiku-5-5": {
+      "extraction": {
+        "passed": 3,
+        "total": 3,
+        "reference": "claude-opus-5-5",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      },
+      "routine": {
+        "passed": 3,
+        "total": 3,
+        "reference": "claude-opus-5-5",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      },
+      "reasoning": {
+        "passed": 3,
+        "total": 3,
+        "reference": "claude-opus-5-5",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      }
+    },
+    "claude-sonnet-5-5": {
+      "extraction": {
+        "passed": 3,
+        "total": 3,
+        "reference": "claude-opus-5-5",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      },
+      "routine": {
+        "passed": 3,
+        "total": 3,
+        "reference": "claude-opus-5-5",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      },
+      "reasoning": {
+        "passed": 3,
+        "total": 3,
+        "reference": "claude-opus-5-5",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      }
+    },
+    "claude-opus-5-5": {
+      "extraction": {
+        "passed": 3,
+        "total": 3,
+        "reference": "claude-opus-5-5",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      },
+      "routine": {
+        "passed": 3,
+        "total": 3,
+        "reference": "claude-opus-5-5",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": []
+      },
+      "reasoning": {
+        "passed": 2,
+        "total": 3,
+        "reference": "claude-opus-5-5",
+        "suite_sha256": "a8b351528397a00c00738ca272a2742cf055dd8da59bb17d17a67ef4ca2bd302",
+        "failures": [
+          {
+            "case": 1,
+            "type": "wrong_answer"
+          }
+        ]
+      }
+    }
+  }
+}

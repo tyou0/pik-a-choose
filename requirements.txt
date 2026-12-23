@@ -1,0 +1,4 @@
+torch==2.14.0+cpu
+transformers==5.17.0
+laya[serve]==0.4.17
+httpx==0.28.1

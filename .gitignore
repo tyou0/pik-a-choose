@@ -1,0 +1,11 @@
+.venv/
+.build/
+.runtime/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.so
+*.h
+requirements.resolved.txt
+.env
+*.dylib

@@ -1,0 +1,38 @@
+[
+  {
+    "case": "subscription_answer_through_plugin",
+    "status": 200,
+    "selected": "gpt-6.1-terra",
+    "reported": "gpt-6.1-terra",
+    "selector_ms": 69,
+    "answer_correct": true
+  },
+  {
+    "case": "same_turn_pin",
+    "passed": true
+  },
+  {
+    "case": "claude_pool",
+    "status": 200
+  },
+  {
+    "case": "empty_openai_pool",
+    "status": 503
+  },
+  {
+    "case": "missing_api_routes",
+    "status": 503
+  },
+  {
+    "case": "internal_route_authentication",
+    "status": 403
+  },
+  {
+    "case": "cross_origin_blocked",
+    "status": 403
+  },
+  {
+    "case": "non_owner_blocked",
+    "status": 403
+  }
+]

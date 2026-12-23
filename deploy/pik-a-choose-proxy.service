@@ -1,0 +1,14 @@
+[Unit]
+Description=Pik-a-Choose isolated CLIProxyAPI with required routing policy
+After=network-online.target pik-a-choose-portal.service
+
+[Service]
+WorkingDirectory=/home/pik/src/pik-a-choose
+ExecStart=/usr/bin/docker run --rm --name pik-a-choose-proxy --network host --user 1000:1000 --volume /home/pik/src/pik-a-choose/.runtime:/runtime:ro --log-opt max-size=5m --log-opt max-file=2 pik-a-choose-proxy:0.2.0
+ExecStop=/usr/bin/docker stop -t 15 pik-a-choose-proxy
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=25
+
+[Install]
+WantedBy=default.target

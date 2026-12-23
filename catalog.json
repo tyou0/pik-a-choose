@@ -1,0 +1,24 @@
+{
+  "version": "published-1",
+  "ability_basis": "Terminal-Bench 4.0 solve rate: 66 public backend, ops, ML and security tasks, one harness (mini-swe-agent) for every model, average of 3 runs. Vals AI leaderboard, updated 2026-10-29: https://www.vals.ai/benchmarks/terminal-bench-4",
+  "cost_basis": "Measured average API cost per Terminal-Bench 4.0 task from the same Vals AI runs, so it includes each model's real token use. A proxy for subscription quota, not a bill.",
+  "levels": [
+    {"name": "simple", "min_ability": 0, "description": "Self-contained and mechanical: arithmetic, extraction, formatting, sorting, translation, a short rewrite"},
+    {"name": "standard", "min_ability": 45, "description": "Everything else, including backend and logic work: needs a model that solves at least 45% of the benchmark"}
+  ],
+  "routes": [
+    {"id":"gpt-6-luna","family":"codex","funding":"subscription","ability":13.64,"cost":0.35,"context":272000,"output":128000,"tools":true},
+    {"id":"gpt-6.1-sol","family":"codex","funding":"subscription","ability":55.05,"cost":1.72,"context":272000,"output":128000,"tools":true},
+    {"id":"gpt-6.1-terra","family":"codex","funding":"subscription","ability":49.49,"cost":2.16,"context":500000,"output":128000,"tools":true},
+    {"id":"gpt-6-sol","family":"codex","funding":"subscription","ability":44.44,"cost":5.79,"context":272000,"output":128000,"tools":true},
+    {"id":"gpt-6-astra","family":"codex","funding":"subscription","ability":59.60,"cost":9.58,"context":272000,"output":128000,"tools":true},
+    {"id":"claude-haiku-5-5","family":"claude","funding":"subscription","ability":36.36,"cost":3.12,"context":1000000,"output":128000,"tools":true},
+    {"id":"claude-opus-5-5","family":"claude","funding":"subscription","ability":65.15,"cost":13.20,"context":1000000,"output":128000,"tools":true},
+    {"id":"claude-sonnet-5-5","family":"claude","funding":"subscription","ability":64.14,"cost":16.51,"context":1000000,"output":128000,"tools":true},
+    {"id":"claude-opus-4-8","family":"claude","funding":"subscription","ability":23.23,"cost":17.14,"context":1000000,"output":128000,"tools":true},
+    {"id":"claude-fable-5-1","family":"claude","funding":"subscription","ability":58.08,"cost":17.18,"context":1000000,"output":128000,"tools":true},
+    {"id":"claude-opus-5","family":"claude","funding":"subscription","ability":53.53,"cost":18.60,"context":1000000,"output":128000,"tools":true},
+    {"id":"claude-sonnet-5","family":"claude","funding":"subscription","ability":10.61,"cost":26.05,"context":1000000,"output":128000,"tools":true},
+    {"id":"claude-fable-5","family":"claude","funding":"subscription","ability":41.41,"cost":30.34,"context":1000000,"output":128000,"tools":true}
+  ]
+}
