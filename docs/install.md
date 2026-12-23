@@ -1,5 +1,7 @@
 # Installation guide
 
+This guide describes the reference deployment with a subscription proxy. For OpenRouter, another OpenAI-compatible endpoint or a local demo without any services, start with the [provider guide](providers.md).
+
 There are two parts:
 - **The test portal and policy service**, on a Linux host. It decides which model to use.
 - **The CLIProxyAPI plugin**, on any CLIProxyAPI host. It adds the `pickachoose` models and asks the policy service which model to run.
@@ -15,7 +17,7 @@ Open <https://policy.example.com:8443/> from a device on the tailnet, signed in 
 Tested on Ubuntu 26.04 (amd64) with Python 3.11, `uv`, Docker and Tailscale. The service files assume user `pik` and the checkout at `/home/pik/src/pik-a-choose`. Edit `deploy/*.service` for another location.
 
 Before you start:
-- **Upstream CLIProxyAPI:** one that serves the six models in `catalog.json`. The code expects the upstream proxy at `http://upstream.example.com:8317`; the address appears in `app.py` (`UPSTREAM`), `evaluate.py` and `deploy/setup_runtime.py`. Its client key must be at `/home/pik/.codex/credentials/cpamc-api-key`.
+- **Upstream CLIProxyAPI:** one that serves at least one eligible model in `catalog.json`. The code expects the upstream proxy at `http://upstream.example.com:8317`; the address appears in `app.py` (`UPSTREAM`), `evaluate.py` and `deploy/setup_runtime.py`. Its client key must be at `/home/pik/.codex/credentials/cpamc-api-key`.
 - **Resources:** about 1 GB of disk for the Laya checkpoint (647 MB) and the Python environment. Laya is allowed four CPU threads and up to 5 GB of RAM.
 - **Boot start:** run `loginctl enable-linger pik` once so the user services start at boot.
 
@@ -57,7 +59,7 @@ Before you start:
 
    On first start Laya downloads its pinned checkpoint into `.runtime/huggingface`. When it is ready, the portal badge reads "Laya local · catalog connected".
 
-6. Optionally, run the sanity checks: 9 small requests per catalog model, 117 in total, including expensive models. Routing uses the published scores in `catalog.json`; these checks only appear in the portal.
+6. Optionally, run the sanity checks: 9 small requests per catalog model, 117 for the bundled catalog, including expensive models. Verify the destination in `evaluate.py` first. Routing uses the published scores in `catalog.json`; these checks only appear in the portal.
 
    ```sh
    .venv/bin/python evaluate.py

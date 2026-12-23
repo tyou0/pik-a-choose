@@ -1,12 +1,28 @@
-# Pik-a-Choose — Pick and Choose
+# Pik-a-Choose
 
-A private test portal and CLIProxyAPI routing plugin. A System 1 model (CPU-hosted ConvAI Laya by default) classifies each request, and code picks the cheapest qualified model.
+**Can a small model tell when a task needs a stronger one?** Pik-a-Choose is a proof of concept for routing a request to the least expensive eligible model that meets a task's difficulty threshold.
 
-Before installing, replace `upstream.example.com` and `policy.example.com` with your private hosts. The example service account is `pik`.
+For example, sorting three names might go to a budget model. Diagnosing a race condition might go to a stronger coding model. The classifier, called **System 1**, rates the task. A Python policy makes the final choice using the models your endpoint offers and the scores you supply.
 
-**Install:** see the [installation guide](docs/install.md) for opening or installing the test portal and for adding the plugin to a CLIProxyAPI.
+[Try the offline demo and OpenRouter guide](docs/providers.md) · [Install the portal and plugin](docs/install.md) · [Inspect the policy](policy.py)
 
-Enter a task, select subscriptions or metered API and an allowed pool, then select **Recommend model**. System 1 rates the task **simple** or **standard**. Code then picks the cheapest available model whose published ability meets that level, from every model the provider serves that has a published score. If the prompt names exactly one model (“use Opus”, “GPT-6.1 Sol”, `claude-sonnet-5-5`), the portal returns it without asking System 1, or an error if it is outside the selected pool or funding mode. Negated mentions (“don't use Opus”) and prompts naming several models get a normal recommendation; the proxy routing path ignores names in prompts. The portal does not execute the recommended model or generate an answer; `/api/answer` is removed.
+## How a request gets routed
+
+1. **Discover models.** The policy asks the upstream endpoint for `GET /v1/models` and caches the IDs for 30 seconds. Only exact matches in [the local catalog](catalog.json) can run.
+2. **Check eligibility.** The requested pool, funding mode, estimated context, output budget and tool requirements narrow the list. An empty list returns HTTP 503.
+3. **Rate the latest user text.** System 1 checks whether the work is both low-risk and mechanical. Both answers must be yes, confidence must reach 0.75 and the input must be untruncated to qualify as **simple**. Uncertainty or a classifier failure means **standard**.
+4. **Choose by cost.** Simple work has no minimum score. Standard work requires a score of at least 45 in the bundled catalog. The cheapest qualifying model wins. If all scores fall short, the highest-scoring eligible model wins. The decision includes a reason.
+5. **Use the decision.** The portal previews the pick. The CLIProxyAPI plugin forwards the request to the selected model and keeps the pick stable during a tool cycle.
+
+A stronger System 1 may catch difficult requests that a smaller classifier misses. It can also add latency and cost. **This prototype does not check whether the answer solved the task or retry with a stronger model.** [How to measure task completion](docs/providers.md#measure-task-completion) explains how to evaluate that trade-off.
+
+## Try the portal
+
+Replace `upstream.example.com` and `policy.example.com` with your private hosts during [installation](docs/install.md). The example service account is `pik`. The bundled routes use subscriptions. For metered API models, follow the [provider guide](docs/providers.md).
+
+Enter a task, choose a pool and funding mode, then select **Recommend model**. Compare the candidates, selected model and reason. The portal never sends the request to the selected worker. A hosted classifier still receives the text it rates.
+
+The portal can honor a single recognized model request such as “use Opus” when that model is eligible. It rejects an ineligible named model. Negated or ambiguous mentions fall back to normal selection. The plugin ignores model names in prompt text.
 
 ## Plugin models
 
@@ -23,7 +39,7 @@ Without client identifiers, a conversation is identified by its first user text 
 
 The plugin's `system-model` option, set under `plugins.configs.pik-a-choose`, overrides it for routed requests. A hosted System 1 receives each prompt and adds a few seconds and some tokens per new turn; Laya keeps prompts on the policy host.
 
-On 24 labelled prompts (2026-10-30), System 1 rated simple and standard prompts as follows:
+A pilot on 24 labelled prompts (2026-10-30) measured agreement with human difficulty labels. It did not measure how often the selected worker completed the task.
 - Laya: 18/24, including retirement-savings advice rated simple.
 - GPT-6 Luna: 23/24; its one miss rated a simple prompt standard.
 - Haiku: 22/24; twice it returned no rating, so both counted as standard.
@@ -47,9 +63,9 @@ The portal shows the last 100 routing decisions from the portal and the plugin, 
 
 A task is **simple** only when System 1 is confident (≥ 0.75) that it is mechanical and low-risk. Everything else, including uncertain ratings and System 1 failures, is **standard**. If no model in the pool meets a level, the most able one is picked.
 
-Models without a published Terminal-Bench 4.0 score are listed in the portal but not routed. Today that covers the Claude 3.x–4.7 models, `gpt-6` and image models. To route a new model, add its published ability and cost to `catalog.json`; it then wins whenever it is the cheapest model that meets a level.
+The portal lists upstream IDs missing from the catalog as unrated. To enable a model, add a complete route with comparable scores, limits and capabilities, then restart the policy service. The table assumes all bundled routes are available.
 
-Scores measure agentic backend work, so they are conservative for chat prompts. No model can guarantee a correct answer for a particular prompt, and System 1 confidence rates the task, not the answer. Costs proxy subscription quota and are not bills. `smart-openai`, `pickachoose-openai` and metered API requests remain unavailable until such routes are configured.
+Scores measure agentic backend work. They may transfer poorly to chat or other domains. No model can guarantee a correct answer for a particular prompt, and System 1 confidence rates the task, not the answer. Costs proxy subscription quota and are not bills. `smart-openai`, `pickachoose-openai` and metered API requests remain unavailable until such routes are configured.
 
 ## Runtime
 
