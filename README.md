@@ -4,7 +4,7 @@
 
 For example, sorting three names might go to a budget model. Diagnosing a race condition might go to a stronger coding model. The classifier, called **System 1**, rates the task. A Python policy makes the final choice using the models your endpoint offers and the scores you supply.
 
-[Install with an AI assistant](docs/ai-install.md) · [Try it offline](docs/providers.md#try-the-policy-offline) · [Connect Codex or Claude Desktop](docs/desktop.md) · [Use OpenRouter](docs/providers.md)
+[Copy the AI installation prompt](#install-with-an-ai-assistant) · [Try it offline](docs/providers.md#try-the-policy-offline) · [See desktop mockups](#desktop-setup-mockups) · [Use OpenRouter](docs/providers.md)
 
 ![Pik-a-Choose rates a concurrent job queue bug as standard work and explains the recommended model, cost and benchmark score.](docs/images/recommendation.png)
 
@@ -22,6 +22,62 @@ The best fit is a **mixed queue of repeatable tasks with a way to check the resu
 | Route coding requests inside an existing client | [Install the plugin](docs/install.md#optional-isolated-proxy-on-the-same-host) and [connect the client](docs/desktop.md) |
 
 Prefer a fixed, validated model for high-stakes decisions, long sessions that depend on one model's state, or work you cannot check. If all requests need the same model, classification adds overhead. Local classification keeps that step private. Executing a request still sends its contents to the chosen provider.
+
+## Install with an AI assistant
+
+Copy this prompt into a coding agent with terminal access on your machine. It starts with a free offline check. The [reference installation](docs/install.md) uses Linux, Docker and Tailscale. A Mac or Windows desktop can connect to that host through a [private SSH tunnel](docs/desktop.md).
+
+```text
+Install Pik-a-Choose from https://github.com/tyou0/pik-a-choose
+using the latest stable tag. Read docs/ai-install.md, docs/install.md,
+docs/providers.md and docs/desktop.md from that tag.
+
+Check my OS, available ports and existing gateways. Preserve my work.
+Run the offline demo first and label any simulated results.
+Ask which client to connect, which worker endpoint to use and
+whether the routes are subscription or metered.
+
+Install open-source Laya on CPU in an isolated environment.
+Confirm the download size and location before fetching the weights.
+Verify the multilingual model is loaded. Keep listeners on loopback.
+Use a private key file and the full API base for setup_runtime.py.
+Never print credentials or ask me to paste them into chat.
+
+Check live model IDs against the catalog, funding and capabilities.
+If no eligible worker fits, explain what is missing and stop.
+Never invent model scores. Install the policy service and CLIProxyAPI
+plugin. Test the portal with a simple task and a debugging task.
+
+Back up my settings privately. Ask before changing desktop defaults,
+enabling persistent services, exposing ports or spending credits.
+For Codex, try a separate CLI profile and the supplied model catalog
+before changing the app. Use pickachoose-codex for the Codex pool.
+For Claude Desktop, configure the gateway with pickachoose-claude.
+Respect managed settings. Explain any steps that need the desktop UI.
+
+Confirm the alias and actual worker in a new proxy log entry.
+Report what passed, what remains untested and how to undo changes.
+```
+
+[Local Laya walkthrough](docs/ai-install.md#install-open-source-system-1-locally) · [Worker provider setup](docs/install.md#configure-or-change-the-worker-provider) · [Desktop setup and rollback](docs/desktop.md#verify-and-undo)
+
+## Desktop setup mockups
+
+These illustrations show the settings for a local or tunneled proxy. Desktop support is experimental. Use the client proxy key for both apps. Keep the upstream provider key and internal plugin key on the service host.
+
+### Codex Desktop
+
+Copy the [example model catalog](docs/examples/codex-models.json) to a private location and set `model_catalog_json` to its absolute path. Follow the [Codex configuration steps](docs/desktop.md#codex-app-and-cli) to merge the provider into `config.toml`. The Responses API base includes `/v1`. Make `PIK_PROXY_KEY` available to the desktop process, restart Codex and select **Pik-a-Choose (Codex pool)**.
+
+![Codex configuration mockup showing pickachoose-codex, the Responses API at http://127.0.0.1:8318/v1 and the PIK_PROXY_KEY variable.](docs/images/codex-setup.png)
+
+### Claude Desktop
+
+On a supported unmanaged device, enable **Help → Troubleshooting → Enable Developer Mode**. Open **Developer → Configure Third-Party Inference** and select **Gateway**. Enter `http://127.0.0.1:8318` without `/v1`. Add `pickachoose-claude` manually if discovery hides it. [Test the connection and restart Claude](docs/desktop.md#claude-desktop) when ready. The test may incur charges.
+
+![Claude Desktop gateway mockup showing Bearer authentication, a masked proxy key and the pickachoose-claude model ID.](docs/images/claude-setup.png)
+
+**Check the result.** After approving any inference costs, send “Reply with exactly gateway-ok” in a fresh chat. In the portal's **Recent requests**, look for a new **proxy** entry with the requested alias and a concrete worker. A portal preview alone cannot confirm desktop routing.
 
 ## How a request gets routed
 
